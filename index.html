@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Výměna procesoru – Ročníkový projekt</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-orange: #f97316;
+            --accent-amber: #fbbf24;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding-bottom: 4rem;
+        }
+
+        /* Hlavička */
+        header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 2px solid var(--accent-orange);
+            padding: 4rem 1.5rem;
+            text-align: center;
+        }
+
+        header .badge {
+            display: inline-block;
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--accent-orange);
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.75rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            max-width: 650px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        /* Hlavní kontejner */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            margin-top: 3rem;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            color: var(--text-main);
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        h2 span.accent {
+            color: var(--accent-orange);
+        }
+
+        p {
+            margin-bottom: 1.25rem;
+            color: #e2e8f0;
+        }
+
+        strong {
+            color: #fff;
+        }
+
+        /* Karty procesorů */
+        .cpu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .cpu-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.75rem;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .cpu-card.highlight {
+            border-color: var(--accent-orange);
+            box-shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.25);
+        }
+
+        .cpu-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+
+        .tag-old {
+            background: #334155;
+            color: #cbd5e1;
+        }
+
+        .tag-new {
+            background: var(--accent-orange);
+            color: #fff;
+        }
+
+        .cpu-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .cpu-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-amber);
+            margin-bottom: 1rem;
+        }
+
+        .cpu-specs {
+            list-style: none;
+            font-size: 0.95rem;
+        }
+
+        .cpu-specs li {
+            padding: 0.45rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .cpu-specs li:last-child {
+            border-bottom: none;
+        }
+
+        .cpu-specs span {
+            color: var(--text-muted);
+        }
+
+        /* Srovnávací tabulka */
+        .comparison-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        .comparison-header {
+            background: #162032;
+            padding: 1.25rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comparison-header h3 {
+            font-size: 1.25rem;
+            color: var(--accent-orange);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.9rem 1.25rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.5);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .win {
+            color: var(--accent-amber);
+            font-weight: 600;
+        }
+
+        /* Herní výkon (FPS bary) */
+        .fps-section {
+            padding: 1.5rem;
+        }
+
+        .fps-title {
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .game-row {
+            margin-bottom: 1.25rem;
+        }
+
+        .game-name {
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .bar {
+            height: 12px;
+            border-radius: 6px;
+        }
+
+        .bar-5800 {
+            background: linear-gradient(90deg, var(--accent-orange), var(--accent-amber));
+        }
+
+        .bar-5500 {
+            background: #64748b;
+        }
+
+        /* Video odkaz box */
+        .video-box {
+            background: var(--bg-card);
+            border-left: 4px solid #ef4444;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .btn-yt {
+            display: inline-block;
+            background: #ef4444;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.65rem 1.25rem;
+            border-radius: 8px;
+            width: fit-content;
+            transition: background 0.2s;
+        }
+
+        .btn-yt:hover {
+            background: #dc2626;
+        }
+
+        /* Poznámka / Závěr */
+        .callout {
+            background: rgba(249, 115, 22, 0.1);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 2rem; }
+            th, td { padding: 0.75rem; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="badge">Ročníkový projekt • Hardware & Upgrade PC</div>
+        <h1>Výměna procesoru</h1>
+        <p>Od prvních záseků ve hrách přes výběr správného socketu až po finální upgrade na legendární herní procesor pro platformu AM4.</p>
+    </header>
+
+    <main class="container">
+
+        <!-- 1. Úvod a výběr -->
+        <section>
+            <h2><span class="accent">01</span> Proč jsem se rozhodl pro upgrade?</h2>
+            <p>
+                Můj počítač mám už asi dva a půl roku a procesor, který v něm byl, už nestíhal. Počítač se kvůli tomu zasekával a hry na něm nejely tak jako dříve. Proto jsem si jednoho dne řekl, že to budu nějak řešit. Zkoušel jsem různé tweaky a úpravy v BIOSu, které se soustředily převážně na výkon, ale nic z toho nepomohlo.
+            </p>
+            <p>
+                Začal jsem tedy přemýšlet místo softwarové úpravy o té hardwarové. Nejdříve mě napadlo, že bych vyměnil celý PC. Potom jsem ale zjistil, že ostatní komponenty nejsou tak staré – brzdil mě jen zastaralý procesor.
+            </p>
+            <p>
+                Začal jsem hledat procesor, který bude sedět do mého počítače a bude výkonnostně na úplně jiné úrovni. Nejdříve jsem přemýšlel o <strong>AMD Ryzen 7 7800X3D</strong>. U toho jsem ale zjistil, že sedí jen na <strong>socket AM5</strong>, zatímco já mám desku se <strong>socketem AM4</strong>. Přechod na AM5 by znamenal prodej a stavbu téměř nového PC, z čehož jsem nakonec sešel. V létě jsem našel procesor, který do mé sestavy sedí bez nutnosti měnit desku a výkonem je úplně jinde – vyměnil jsem tak původní <strong>AMD Ryzen 5 5500</strong> za <strong>AMD Ryzen 7 5800X3D</strong>.
+            </p>
+        </section>
+
+        <!-- 2. Porovnání procesorů -->
+        <section>
+            <h2><span class="accent">02</span> Starý vs. Nový procesor</h2>
+            
+            <div class="cpu-grid">
+                <!-- Starý CPU -->
+                <div class="cpu-card">
+                    <span class="cpu-tag tag-old">Původní procesor</span>
+                    <h3>AMD Ryzen 5 5500</h3>
+                    <div class="cpu-price">2 299 Kč</div>
+                    <p style="font-size: 0.95rem; color: var(--text-muted);">
+                        Úsporný rozpočtový základ, který má nízkou spotřebu a moc netopí, ale v novějších hrách mu už docházel dech.
+                    </p>
+                    <ul class="cpu-specs">
+                        <li><span>Jádra / Vlákna:</span> <strong>6 jader / 12 vláken</strong></li>
+                        <li><span>Základní / Boost takt:</span> <strong>3,6 GHz / 4,2 GHz</strong></li>
+                        <li><span>L3 Cache:</span> <strong>16 MB</strong></li>
+                        <li><span>Spotřeba (TDP):</span> <strong>65 W</strong></li>
+                        <li><span>Podpora PCIe:</span> <strong>PCIe 3.0</strong></li>
+                        <li><span>Paměti:</span> <strong>DDR4</strong></li>
+                    </ul>
+                </div>
+
+                <!-- Nový CPU -->
+                <div class="cpu-card highlight">
+                    <span class="cpu-tag tag-new">Nový procesor</span>
+                    <h3>AMD Ryzen 7 5800X3D</h3>
+                    <div class="cpu-price">8 490 Kč</div>
+                    <p style="font-size: 0.95rem; color: var(--text-muted);">
+                        Herní král platformy AM4 s obří 3D V-Cache pamětí, díky které hry nemusí dlouho čekat na data z RAM.
+                    </p>
+                    <ul class="cpu-specs">
+                        <li><span>Jádra / Vlákna:</span> <strong>8 jader / 16 vláken</strong></li>
+                        <li><span>Základní / Boost takt:</span> <strong>3,4 GHz / 4,5 GHz</strong></li>
+                        <li><span>L3 Cache:</span> <strong class="win">96 MB (3D V-Cache)</strong></li>
+                        <li><span>Spotřeba (TDP):</span> <strong>105 W</strong></li>
+                        <li><span>Podpora PCIe:</span> <strong class="win">PCIe 4.0 (Zen 3)</strong></li>
+                        <li><span>Chladič v balení:</span> <strong>Ne (nutno dokoupit)</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Srovnávací tabulka a herní grafy -->
+            <div class="comparison-box">
+                <div class="comparison-header">
+                    <h3>Srovnání parametrů a herního výkonu (1080p)</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parametr</th>
+                            <th>AMD Ryzen 7 5800X3D</th>
+                            <th>AMD Ryzen 5 5500</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Jádra / Vlákna</td>
+                            <td class="win">8 jader / 16 vláken</td>
+                            <td>6 jader / 12 vláken</td>
+                        </tr>
+                        <tr>
+                            <td>Takt (Základ / Boost)</td>
+                            <td class="win">3,4 GHz – 4,5 GHz</td>
+                            <td>3,6 GHz – 4,2 GHz</td>
+                        </tr>
+                        <tr>
+                            <td>L3 Cache</td>
+                            <td class="win">96 MB (+400 % větší paměť)</td>
+                            <td>16 MB</td>
+                        </tr>
+                        <tr>
+                            <td>PCIe podpora</td>
+                            <td class="win">PCIe 4.0 (Rychlejší linky)</td>
+                            <td>PCIe 3.0 (Omezená propustnost)</td>
+                        </tr>
+                        <tr>
+                            <td>Spotřeba (TDP)</td>
+                            <td>105 W</td>
+                            <td class="win">65 W</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="fps-section">
+                    <div class="fps-title">Průměrný herní výkon (Full HD 1080p, kompetitivní nastavení)</div>
+                    
+                    <div class="game-row">
+                        <div class="game-name"><span>Fortnite</span></div>
+                        <div class="bar-group">
+                            <div class="bar-wrap">
+                                <div class="bar bar-5800" style="width: 75%;"></div>
+                                <strong>~320 FPS</strong> (5800X3D)
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar bar-5500" style="width: 42%;"></div>
+                                <span>~180 FPS (5500)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-row">
+                        <div class="game-name"><span>Counter-Strike 2 (CS2)</span></div>
+                        <div class="bar-group">
+                            <div class="bar-wrap">
+                                <div class="bar bar-5800" style="width: 95%;"></div>
+                                <strong>~410 FPS</strong> (5800X3D)
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar bar-5500" style="width: 51%;"></div>
+                                <span>~220 FPS (5500)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-row" style="margin-bottom: 0;">
+                        <div class="game-name"><span>GTA V</span></div>
+                        <div class="bar-group">
+                            <div class="bar-wrap">
+                                <div class="bar bar-5800" style="width: 45%;"></div>
+                                <strong>~185 FPS</strong> (5800X3D)
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar bar-5500" style="width: 27%;"></div>
+                                <span>~110 FPS (5500)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Postup výměny -->
+        <section>
+            <h2><span class="accent">03</span> Příprava a samotná výměna</h2>
+            <p>
+                Procesor chtěl nejdříve bratr a na mé doporučení si ho také pořídil. Po objednání mu přišel hned další den, a tak jsme se mohli okamžitě pustit do výměny. Na pomoc jsme si zavolali ještě kamaráda, který už má s výměnou procesorů zkušenosti.
+            </p>
+            <p>
+                Ještě před samotnou montáží bylo nutné <strong>aktualizovat BIOS</strong>, protože nový procesor by na staré verzi desky nenaběhl. Na YouTube jsem proto našel podrobný návod, podle kterého jsme postupovali:
+            </p>
+
+            <div class="video-box">
+                <strong>Návod: How To Update BIOS – Full Guide (JustBOZ)</strong>
+                <span style="font-size: 0.9rem; color: var(--text-muted);">Tutoriál na aktualizaci BIOSu před osazením nového procesoru Ryzen.</span>
+                <a href="https://youtu.be/4soHfdIA3rA?si=ulvZAPyCcd4DzkmQ" target="_blank" rel="noopener noreferrer" class="btn-yt">▶ Otevřít video na YouTube</a>
+            </div>
+
+            <p>
+                Hned po aktualizaci BIOSu jsme se pustili do hardwaru. Odpojili jsme všechny kabely (včetně napájecího ze zdroje) a sundali bočnici skříně, abychom se dostali k základní desce.
+            </p>
+            <p>
+                Největším oříškem celé akce bylo sundání chladiče procesoru – u bratrova PC byl přimontovaný tak zvláštně, že jsme museli zabrat silou a doufat, že nic neutrhneme. Naštěstí povolil a procesor jsme bezpečně vyjmuli. Následovalo vložení nového Ryzenu, nanesení čerstvé teplovodivé pasty a přiklopení chladičem, což už šlo překvapivě hladce. U mého vlastního PC to pak bylo přesně naopak: chladič šel dolů snadno, ale zpátky se mu moc nechtělo.
+            </p>
+        </section>
+
+        <!-- 4. Závěr a dojmy -->
+        <section>
+            <h2><span class="accent">04</span> Výsledek a dojmy po půl roce</h2>
+            <p>
+                Hned po zapnutí počítače byl vidět drastický rozdíl. Ve hrách, kde jsem měl dříve nepříjemné FPS dropy i na nízké detaily, mám teď stabilní a vysoké FPS i na vysoké nastavení grafiky.
+            </p>
+            <div class="callout">
+                <strong>Aktuální stav a plány do budoucna:</strong><br>
+                Procesor mám teď necelý půlrok a šlape naprosto skvěle. Jedinou drobnou nevýhodou je vyšší hlučnost stávajícího chladiče (kvůli vyššímu TDP 105 W), takže v blízké době plánuji pořídit lepší chlazení a výhledově i kvalitnější základní desku, abych ze své AM4 sestavy dostal maximum.
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Ročníkový projekt • Vytvořeno pro prezentaci na GitHubu</p>
+    </footer>
+
+</body>
+</html>
